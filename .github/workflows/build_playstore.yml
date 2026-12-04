@@ -34,7 +34,8 @@ jobs:
           fi
 
           if [ -f "icon.png" ]; then
-            cp icon.png app/src/main/res/drawable/ic_launcher.png
+            pip install pillow --quiet
+            python3 -c "from PIL import Image; img = Image.open('icon.png').convert('RGBA').resize((512, 512)); img.save('app/src/main/res/drawable/ic_launcher.png', 'PNG')"
           else
             cat << 'EOF' > app/src/main/res/drawable/ic_launcher.xml
           <vector xmlns:android="http://android.com"
