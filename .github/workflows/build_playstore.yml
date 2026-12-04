@@ -33,16 +33,20 @@ jobs:
             cp index.html app/src/main/assets/index.html
           fi
 
-          cat << 'EOF' > app/src/main/res/drawable/ic_launcher.xml
+          if [ -f "icon.png" ]; then
+            cp icon.png app/src/main/res/drawable/ic_launcher.png
+          else
+            cat << 'EOF' > app/src/main/res/drawable/ic_launcher.xml
           <vector xmlns:android="http://android.com"
               android:width="108dp"
               android:height="108dp"
               android:viewportWidth="108"
               android:viewportHeight="108">
               <path android:fillColor="#1E88E5" android:pathData="M0,0h108v108h-108z"/>
-              <path android:fillColor="#FFFFFF" android:pathData="M54,28c-14.36,0 -26,11.64 -26,26s11.64,26 26,26 26,-11.64 26,-26S68.36,28 54,28z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M54,28c-14.36,0 -26,11.64 -26,26s11.64,26 26,26 26,-11.64 26,-26 -11.64,-26 -26,-26z"/>
           </vector>
           EOF
+          fi
 
           cat << 'EOF' > settings.gradle.kts
           pluginManagement {
@@ -81,8 +85,8 @@ jobs:
                   applicationId = "com.liquidcraft.colormix"
                   minSdk = 24
                   targetSdk = 36
-                  versionCode = 1
-                  versionName = "1.0.0"
+                  versionCode = 2
+                  versionName = "1.0.1"
               }
               signingConfigs {
                   create("release") {
@@ -119,15 +123,11 @@ jobs:
           </resources>
           EOF
 
-                  NS_URL="http://schemas.android."
+          NS_URL="http://schemas.android."
           NS_URL="${NS_URL}com/apk/res/android"
           cat << EOF > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="$NS_URL">
-          
-                  
-                              
-                    
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <application
@@ -151,14 +151,12 @@ jobs:
               </application>
           </manifest>
           EOF
-          
-      
-    
 
           cat << 'EOF' > app/src/main/java/com/liquidcraft/colormix/MainActivity.kt
           package com.liquidcraft.colormix
 
           import android.annotation.SuppressLint
+          import android.app.AlertDialog
           import android.os.Bundle
           import android.view.Gravity
           import android.webkit.JavascriptInterface
@@ -222,7 +220,13 @@ jobs:
                   setContentView(rootLayout)
                   onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
                       override fun handleOnBackPressed() {
-                          webView.evaluateJavascript("if(typeof showExitModal==='function')showExitModal();else finish();", null)
+                          AlertDialog.Builder(this@MainActivity)
+                              .setTitle("Exit Game")
+                              .setMessage("Do you want to exit Liquid Craft?")
+                              .setPositiveButton("Exit") { _, _ -> finish() }
+                              .setNegativeButton("Continue") { dialog, _ -> dialog.dismiss() }
+                              .setCancelable(false)
+                              .show()
                       }
                   })
               }
@@ -238,7 +242,7 @@ jobs:
               private fun loadRewardedAd() {
                   RewardedAd.load(this, REWARDED_AD_ID, AdRequest.Builder().build(),
                       object : RewardedAdLoadCallback() {
-                                                override fun onAdLoaded(ad: RewardedAd) { mRewardedAd = ad }
+                          override fun onAdLoaded(ad: RewardedAd) { mRewardedAd = ad }
                           override fun onAdFailedToLoad(err: LoadAdError) { mRewardedAd = null }
                       })
               }
@@ -261,7 +265,7 @@ jobs:
                               mRewardedAd?.show(this@MainActivity) {
                                   runOnUiThread {
                                       val wv = (window.decorView.findViewById<FrameLayout>(android.R.id.content).getChildAt(0) as? FrameLayout)?.getChildAt(0) as? WebView
-                                      wv?.evaluateJavascript("if(window.onNativeReward)window.onNativeReward('$rewardType');", null)
+                                      wv?.evaluateJavascript("if(window.onNativeReward)window.onNativeReward('$rewardType')", null)
                                   }
                               }
                               mRewardedAd = null; loadRewardedAd()
